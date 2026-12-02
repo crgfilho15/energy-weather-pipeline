@@ -24,3 +24,10 @@ Template (copy for each entry, newest at the bottom):
 - Chosen: day-ahead, 24 hourly values, region PJME.
 - Why: standard format in the sector, natural seasonal-naive baseline (same hour yesterday or last week), and consistent with the decision to use no future weather. 1 h ahead is almost trivial (the 1 h lag dominates); 7 days needs a long weather forecast, which reopens the leakage problem.
 - Trade-off accepted: no intra-day lags, only lags of 24 h or more.
+
+## 2026-12-02: Dashboard: stop promising a BI dashboard in the README and list it as future work
+- Context: the README promised a BI dashboard, but none exists in the repo. The Phase 0 gate asks for an honest status.
+- Options: build a simple dashboard now (for example Metabase or Streamlit on the star schema) / stop promising it and list it as future work.
+- Chosen: stop promising it and list it as future work.
+- Why: Phase 1 (forecasting service) is already heavy; the README should describe only what exists. Reason given by the assistant and accepted by the owner, not in the owner's own words.
+- Trade-off accepted: the project shows no visual layer for now. Revisit after the forecasting service.
