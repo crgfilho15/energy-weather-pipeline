@@ -39,29 +39,54 @@ def build_frames(s3):
     calendar = read_parquet(s3, CALENDAR_KEY)
     dim_datetime = calendar[
         [
-            "ts_utc", "local_ts", "local_date", "local_year", "local_month", "local_hour",
-            "local_weekday", "is_weekend", "is_dst", "holiday_name", "is_holiday",
+            "ts_utc",
+            "local_ts",
+            "local_date",
+            "local_year",
+            "local_month",
+            "local_hour",
+            "local_weekday",
+            "is_weekend",
+            "is_dst",
+            "holiday_name",
+            "is_holiday",
         ]
     ]
 
     load = read_years(s3, PJM_PREFIX)
     fact_load = load[
         [
-            "ts_utc", "pjm_mw", "local_label", "row_id", "dst_ambiguous",
-            "baseline_mw", "ratio_to_baseline", "dq_low_deviation",
+            "ts_utc",
+            "pjm_mw",
+            "local_label",
+            "row_id",
+            "dst_ambiguous",
+            "baseline_mw",
+            "ratio_to_baseline",
+            "dq_low_deviation",
         ]
     ].copy()
     fact_load.insert(0, "region", REGION)
 
     weather = read_years(s3, WEATHER_PREFIX)
     fact_weather = weather[
-        ["location_id", "ts_utc", "temperature_c", "humidity_pct", "wind_kmh", "precip_mm", "raw_key"]
+        [
+            "location_id",
+            "ts_utc",
+            "temperature_c",
+            "humidity_pct",
+            "wind_kmh",
+            "precip_mm",
+            "raw_key",
+        ]
     ]
     grid = weather.groupby("location_id")[["grid_lat", "grid_lon"]].first().reset_index()
     requested = pd.DataFrame(load_locations()).rename(
         columns={"latitude": "requested_lat", "longitude": "requested_lon"}
     )
-    requested[["requested_lat", "requested_lon"]] = requested[["requested_lat", "requested_lon"]].astype(float)
+    requested[["requested_lat", "requested_lon"]] = requested[
+        ["requested_lat", "requested_lon"]
+    ].astype(float)
     dim_location = requested.merge(grid, on="location_id", how="left")[
         ["location_id", "name", "requested_lat", "requested_lon", "grid_lat", "grid_lon"]
     ]
@@ -75,7 +100,7 @@ def build_frames(s3):
 
 
 def upsert(conn, table, df, key_columns):
-    """Bulk load through a temp table, then INSERT ... ON CONFLICT so reruns do not duplicate rows."""
+    """Bulk load via a temp table, then INSERT ... ON CONFLICT so reruns do not duplicate."""
     columns = list(df.columns)
     updates = [c for c in columns if c not in key_columns]
     tmp = "tmp_" + table.split(".")[-1]
@@ -124,7 +149,9 @@ def load_all(conn, frames):
 
 
 def connect():
-    missing = [n for n in ("POSTGRES_DB", "POSTGRES_USER", "POSTGRES_PASSWORD") if not getattr(config, n)]
+    missing = [
+        n for n in ("POSTGRES_DB", "POSTGRES_USER", "POSTGRES_PASSWORD") if not getattr(config, n)
+    ]
     if missing:
         raise RuntimeError(f"missing settings in .env: {missing}")
     return psycopg.connect(

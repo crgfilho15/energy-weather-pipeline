@@ -1,6 +1,6 @@
 import io
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pandas as pd
 
@@ -100,7 +100,7 @@ def build_report(rows_raw, out, full, missing):
     local_dates = low["ts_utc"].dt.tz_convert(LOCAL_TZ).dt.date
     top_days = local_dates.value_counts().head(10)
     return {
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "rows_raw": int(rows_raw),
         "rows_curated": int(len(out)),
         "period_utc": [out["ts_utc"].min().isoformat(), out["ts_utc"].max().isoformat()],
@@ -116,9 +116,11 @@ def build_report(rows_raw, out, full, missing):
         "low_deviation_days": int(local_dates.nunique()),
         "top_days_by_flagged_hours": {d.isoformat(): int(n) for d, n in top_days.items()},
         "assumptions": [
-            "label marks the end of the hour (confirmed by consistency test, not documented by source)",
+            "label marks the end of the hour "
+            "(confirmed by consistency test, not documented by source)",
             "first row of a repeated label is daylight time (assumption, affects 4 hours)",
-            "low-deviation flags mark unusual hours vs neighbouring weeks (holidays, storms), not errors",
+            "low-deviation flags mark unusual hours vs neighbouring weeks "
+            "(holidays, storms), not errors",
         ],
     }
 
@@ -140,13 +142,19 @@ def main():
     logging.info("curated files written: %d", len(keys))
     logging.info(
         "rows raw=%d curated=%d | missing UTC hours=%d | low deviation rows=%d on %d days",
-        len(raw), len(out), len(missing), report["low_deviation_rows"], report["low_deviation_days"],
+        len(raw),
+        len(out),
+        len(missing),
+        report["low_deviation_rows"],
+        report["low_deviation_days"],
     )
     print("\nflagged hours by local day (top 10):", report["top_days_by_flagged_hours"])
     print(
         out.nsmallest(8, "ratio_to_baseline")[
             ["ts_utc", "local_label", "pjm_mw", "baseline_mw", "ratio_to_baseline"]
-        ].round({"baseline_mw": 0, "ratio_to_baseline": 2}).to_string(index=False)
+        ]
+        .round({"baseline_mw": 0, "ratio_to_baseline": 2})
+        .to_string(index=False)
     )
 
 

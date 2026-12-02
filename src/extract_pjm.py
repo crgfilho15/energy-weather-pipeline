@@ -1,6 +1,6 @@
 import hashlib
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import kagglehub
@@ -34,7 +34,7 @@ def main():
         "source": "kaggle",
         "dataset": DATASET,
         "sha256": sha256_of(path),
-        "ingested-at": datetime.now(timezone.utc).isoformat(),
+        "ingested-at": datetime.now(UTC).isoformat(),
     }
     upload_file(s3, config.S3_BUCKET, KEY, path, metadata)
     logging.info("uploaded: %s (%d bytes)", KEY, path.stat().st_size)

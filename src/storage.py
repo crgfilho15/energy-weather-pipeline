@@ -21,9 +21,7 @@ def object_exists(client, bucket, key):
 
 def put_json(client, bucket, key, payload):
     body = json.dumps(payload).encode("utf-8")
-    client.put_object(
-        Bucket=bucket, Key=key, Body=body, ContentType="application/json"
-    )
+    client.put_object(Bucket=bucket, Key=key, Body=body, ContentType="application/json")
 
 
 def upload_file(client, bucket, key, path, metadata=None):

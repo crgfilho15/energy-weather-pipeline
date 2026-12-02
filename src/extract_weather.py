@@ -3,7 +3,7 @@ import calendar
 import csv
 import logging
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import requests
@@ -59,14 +59,15 @@ def fetch_year(session, location, year):
     received_hours = len(data["hourly"]["time"])
     if received_hours != expected_hours:
         raise ValueError(
-            f"{location['location_id']} {year}: expected {expected_hours} hours, got {received_hours}"
+            f"{location['location_id']} {year}: "
+            f"expected {expected_hours} hours, got {received_hours}"
         )
 
     return {
         "_meta": {
             "source": "open-meteo-archive",
             "request_url": response.url,
-            "ingested_at": datetime.now(timezone.utc).isoformat(),
+            "ingested_at": datetime.now(UTC).isoformat(),
             "location_id": location["location_id"],
             "year": year,
             "hours": received_hours,
@@ -76,10 +77,14 @@ def fetch_year(session, location, year):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Extract hourly weather from Open-Meteo into the S3 raw zone")
+    parser = argparse.ArgumentParser(
+        description="Extract hourly weather from Open-Meteo into the S3 raw zone"
+    )
     parser.add_argument("--start-year", type=int, default=2002)
     parser.add_argument("--end-year", type=int, default=2018)
-    parser.add_argument("--force", action="store_true", help="download again even if the object already exists")
+    parser.add_argument(
+        "--force", action="store_true", help="download again even if the object already exists"
+    )
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")

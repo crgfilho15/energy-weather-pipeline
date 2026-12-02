@@ -1,8 +1,8 @@
+import io
 import json
 import logging
 import math
-from datetime import datetime, timezone
-import io
+from datetime import UTC, datetime
 
 import pandas as pd
 
@@ -67,9 +67,7 @@ def run_checks(df, locations):
         if ((values < low) | (values > high)).any():
             problems.append(f"{col} outside [{low}, {high}]")
 
-    expected = pd.date_range(
-        f"{START_YEAR}-01-01", f"{END_YEAR}-12-31 23:00", freq="h", tz="UTC"
-    )
+    expected = pd.date_range(f"{START_YEAR}-01-01", f"{END_YEAR}-12-31 23:00", freq="h", tz="UTC")
     for location_id, part in df.groupby("location_id"):
         missing = expected.difference(pd.DatetimeIndex(part["ts_utc"]))
         if len(missing):
@@ -111,13 +109,16 @@ def build_report(df, locations, expected):
                 "grid_lon": grid_lon,
                 "grid_points_seen": int(part[["grid_lat", "grid_lon"]].drop_duplicates().shape[0]),
                 "distance_km": round(
-                    distance_km(float(req["latitude"]), float(req["longitude"]), grid_lat, grid_lon), 1
+                    distance_km(
+                        float(req["latitude"]), float(req["longitude"]), grid_lat, grid_lon
+                    ),
+                    1,
                 ),
                 "rows": int(len(part)),
             }
         )
     return {
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": datetime.now(UTC).isoformat(),
         "rows": int(len(df)),
         "expected_rows": int(len(expected) * len(locations)),
         "period_utc": [expected.min().isoformat(), expected.max().isoformat()],
@@ -126,7 +127,8 @@ def build_report(df, locations, expected):
         "locations": rows,
         "assumptions": [
             "API timestamps are GMT (checked in every response)",
-            "values are gridded estimates from weather models, not station observations (confirm wording in the Open-Meteo docs)",
+            "values are gridded estimates from weather models, not station observations "
+            "(confirm wording in the Open-Meteo docs)",
         ],
     }
 

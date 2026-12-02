@@ -42,7 +42,9 @@ def main():
     dim.to_parquet(buffer, index=False)
     s3 = get_s3_client(config.AWS_PROFILE, config.AWS_REGION)
     s3.put_object(Bucket=config.S3_BUCKET, Key=KEY, Body=buffer.getvalue())
-    logging.info("dim_datetime written: %d rows, %d holiday hours", len(dim), int(dim["is_holiday"].sum()))
+    logging.info(
+        "dim_datetime written: %d rows, %d holiday hours", len(dim), int(dim["is_holiday"].sum())
+    )
 
 
 if __name__ == "__main__":
