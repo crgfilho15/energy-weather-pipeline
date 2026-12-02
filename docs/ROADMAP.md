@@ -11,11 +11,11 @@ Owner time assumption: 8 to 10 h per week. The MSc thesis has priority; if a wee
 
 ## Phase 0: audit the existing pipeline (20 to 30 Nov 2026)
 Gate:
-- [ ] Review done: what `src/`, `sql/`, `config/` and `docker-compose.yml` do, what runs end to end, what is broken (written in README "Status")
-- [ ] `docker compose up` works from a clean clone, or the blocker is listed
-- [ ] One test and `ruff` run; layout additions from CLAUDE.md agreed
-- [ ] README lists the data flow (PJM and Open-Meteo to S3 to PostgreSQL to dashboard) with a diagram
-- [ ] Decision recorded: forecast target (PJM region and horizon, e.g. next 24 h)
+- [x] Review done: what `src/`, `sql/`, `config/` and `docker-compose.yml` do, what runs end to end, what is broken (written in README "Status")
+- [x] `docker compose up` works from a clean clone, or the blocker is listed
+- [x] One test and `ruff` run; layout additions from CLAUDE.md agreed
+- [x] README lists the data flow (PJM and Open-Meteo to S3 to PostgreSQL to dashboard) with a diagram
+- [x] Decision recorded: forecast target (PJM region and horizon, e.g. next 24 h)
 
 ## Phase 1: forecasting service (1 Dec to 8 Jan, pause 21 Dec to 4 Jan)
 Gate:
