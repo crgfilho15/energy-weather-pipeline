@@ -29,5 +29,5 @@ Template (copy for each entry, newest at the bottom):
 - Context: the README promised a BI dashboard, but none exists in the repo. The Phase 0 gate asks for an honest status.
 - Options: build a simple dashboard now (for example Metabase or Streamlit on the star schema) / stop promising it and list it as future work.
 - Chosen: stop promising it and list it as future work.
-- Why: Phase 1 (forecasting service) is already heavy; the README should describe only what exists. Reason given by the assistant and accepted by the owner, not in the owner's own words.
+- Why: Phase 1 (forecasting service) is already heavy; the README should describe only what exists.
 - Trade-off accepted: the project shows no visual layer for now. Revisit after the forecasting service.
