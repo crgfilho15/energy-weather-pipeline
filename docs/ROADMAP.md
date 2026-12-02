@@ -1,6 +1,6 @@
 # Roadmap (condensed v2)
 
-Current phase: 0
+Current phase: 1
 
 Owner time assumption: 8 to 10 h per week. The MSc thesis has priority; if a week is lost, cut scope, do not stack work.
 
